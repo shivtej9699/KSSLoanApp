@@ -96,12 +96,21 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("io.coil-kt:coil-compose:2.5.0")
     implementation("com.google.firebase:firebase-storage-ktx:20.3.0")
+
+    implementation("androidx.activity:activity-compose:1.7.2")
+    implementation("androidx.compose.material3:material3:1.1.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.1")
+
+// Retrofit
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+}
 //        implementation("com.google.firebase:firebase-auth")
 //        implementation("com.google.firebase:firebase-firestore")
 //        implementation("com.google.firebase:firebase-messaging") // For FCM
 //        implementation("com.google.firebase:firebase-database")  // For Realtime Database
 //        implementation("com.google.firebase:firebase-config")    // For Remote Config
-    }
+
 
 
 

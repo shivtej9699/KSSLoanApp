@@ -3,7 +3,6 @@ package com.example.kssloanapp.Screens.Profile
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -30,6 +29,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(navController: NavController) {
@@ -41,12 +41,8 @@ fun ProfileScreen(navController: NavController) {
     var name by remember { mutableStateOf("Loading...") }
     var email by remember { mutableStateOf(user?.email ?: "") }
     var profileImageBitmap by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
-    var totalForms by remember { mutableStateOf(0) }
-    var approvedForms by remember { mutableStateOf(0) }
-    var rejectedForms by remember { mutableStateOf(0) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showFullImage by remember { mutableStateOf(false) }
-
     var isLoading by remember { mutableStateOf(true) }
 
     LaunchedEffect(uid) {
@@ -55,26 +51,18 @@ fun ProfileScreen(navController: NavController) {
                 dbRealtime.child("users").child(uid)
                     .addListenerForSingleValueEvent(object : ValueEventListener {
                         override fun onDataChange(snapshot: DataSnapshot) {
-                            val firstName =
-                                snapshot.child("firstName").getValue(String::class.java) ?: ""
-                            val lastName =
-                                snapshot.child("lastName").getValue(String::class.java) ?: ""
-                            val profileBase64 =
-                                snapshot.child("profileImage").getValue(String::class.java)
+                            val firstName = snapshot.child("firstName").getValue(String::class.java) ?: ""
+                            val lastName = snapshot.child("lastName").getValue(String::class.java) ?: ""
+                            val profileBase64 = snapshot.child("profileImage").getValue(String::class.java)
                             if (!profileBase64.isNullOrEmpty()) {
                                 try {
                                     val byteArray = Base64.decode(profileBase64, Base64.DEFAULT)
-                                    profileImageBitmap =
-                                        BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
+                                    profileImageBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
                                 } catch (e: Exception) {
                                     e.printStackTrace()
                                 }
                             }
-                            name = if (firstName.isNotEmpty() || lastName.isNotEmpty()) {
-                                "$firstName $lastName"
-                            } else {
-                                "Unknown User"
-                            }
+                            name = if (firstName.isNotEmpty() || lastName.isNotEmpty()) "$firstName $lastName" else "Unknown User"
                             isLoading = false
                         }
 
@@ -84,11 +72,7 @@ fun ProfileScreen(navController: NavController) {
                         }
                     })
 
-                val forms =
-                    dbFirestore.collection("loans").whereEqualTo("userId", uid).get().await()
-                totalForms = forms.size()
-                approvedForms = forms.count { it.getString("status") == "Approved" }
-                rejectedForms = forms.count { it.getString("status") == "Rejected" }
+                // Removed loan stats fetching
 
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -100,14 +84,17 @@ fun ProfileScreen(navController: NavController) {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("My Profile", fontSize = 20.sp) })
+            TopAppBar(
+                title = {
+                    Text("My Profile", fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF1976D2), titleContentColor = Color.White)
+            )
         }
     ) { innerPadding ->
         if (isLoading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -129,7 +116,7 @@ fun ProfileScreen(navController: NavController) {
                                 .size(90.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primaryContainer)
-                                .clickable { showFullImage = true }, // <-- click to enlarge
+                                .clickable { showFullImage = true },
                             contentScale = ContentScale.Crop
                         )
                     } else {
@@ -154,34 +141,23 @@ fun ProfileScreen(navController: NavController) {
                     Column {
                         Text(
                             name.ifEmpty { "Unknown User" },
-                            fontSize = 22.sp,
+                            fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(email, fontSize = 16.sp, color = Color.Gray)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(30.dp))
-
-                Text("Loan Stats", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    StatCard("Total", totalForms.toString(), Color(0xFF1976D2))
-                    StatCard("Approved", approvedForms.toString(), Color(0xFF388E3C))
-                    StatCard("Rejected", rejectedForms.toString(), Color(0xFFD32F2F))
-                }
-
                 Spacer(modifier = Modifier.height(40.dp))
 
                 Button(
                     onClick = { showLogoutDialog = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
-                    modifier = Modifier.fillMaxWidth()
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F)),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
+                    Icon(Icons.Default.Logout, contentDescription = null, tint = Color.White)
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text("Logout", color = Color.White)
                 }
             }
@@ -211,8 +187,6 @@ fun ProfileScreen(navController: NavController) {
             )
         }
 
-        // 🔍 Enlarged image dialog
-        // 🔍 Enlarged image popup (small square, center of screen)
         if (showFullImage && profileImageBitmap != null) {
             Dialog(onDismissRequest = { showFullImage = false }) {
                 Box(
@@ -233,29 +207,6 @@ fun ProfileScreen(navController: NavController) {
                     )
                 }
             }
-        }
-
-    }
-}
-
-@Composable
-fun StatCard(title: String, value: String, color: Color) {
-    Card(
-        modifier = Modifier
-            .width(100.dp)
-            .height(100.dp),
-        colors = CardDefaults.cardColors(containerColor = color),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Text(title, fontSize = 14.sp, color = Color.White)
         }
     }
 }

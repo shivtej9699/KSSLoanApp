@@ -1,5 +1,10 @@
 package com.example.kssloanapp.Models
 
+import retrofit2.http.Body
+import retrofit2.http.Headers
+import retrofit2.http.POST
+
+
 data class Users(
     val uid: String = "",
     val firstName: String = "",
@@ -38,4 +43,33 @@ data class LoanFormData(
     val ConsentGiven: Boolean = false
     
 )
+
+
+interface OpenRouterApi {
+    @Headers(
+        "Authorization: Bearer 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", // Replace YOUR_API_KEY with your OpenRouter API key
+        "Content-Type: application/json"
+    )
+    @POST("v1/chat/completions")
+    suspend fun getChatResponse(@Body request: OpenRouterRequest): OpenRouterResponse
+}
+
+data class OpenRouterRequest(
+    val model: String = "mistralai/mistral-7b-instruct", // or any free model
+    val messages: List<Message>
+)
+
+data class Message(
+    val role: String,
+    val content: String
+)
+
+data class OpenRouterResponse(
+    val choices: List<Choice>
+)
+
+data class Choice(
+    val message: Message
+)
+
 

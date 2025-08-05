@@ -9,7 +9,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.kssloanapp.Screens.ChatBot.ChatScreen
+import com.example.kssloanapp.ChatScreen
 import com.example.kssloanapp.Screens.FromStatus.EMIRepaymentScreen
 import com.example.kssloanapp.Screens.FromStatus.LoanStatusScreen
 import com.example.kssloanapp.Screens.Home.HomeScreen
@@ -57,12 +57,7 @@ fun NavGraph(navController: NavHostController) {
         }
 
         composable("ChatScreen") {
-            ChatScreen(
-                onBackClick = {
-                    // Handle back navigation here
-                    navController.popBackStack()  // goes back to previous screen
-                }
-            )
+            ChatScreen()
         }
 
 

@@ -23,8 +23,8 @@ fun SplashScreen(navController: NavController) {
     val isDark = isSystemInDarkTheme()
 
     // Use your app's R class here
-    val logoImage = if (isDark) R.drawable.logo else R.drawable.logo
-    val kayalogo = if (isDark) R.drawable.logo else R.drawable.logo
+    val logoImage = if (isDark) R.drawable.sk else R.drawable.sk
+    val kayalogo = if (isDark) R.drawable.sk else R.drawable.sk
 
     LaunchedEffect(true) {
         delay(1000)

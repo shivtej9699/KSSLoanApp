@@ -1,58 +1,49 @@
-package com.example.kssloanapp.Screens.ChatBot
+package com.example.kssloanapp
 
-import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.kssloanapp.Models.Message
+import com.example.kssloanapp.Models.OpenRouterApi
+import com.example.kssloanapp.Models.OpenRouterRequest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
-data class ChatMessage(
-    val message: String,
-    val isUser: Boolean,
-    val timestamp: Long = System.currentTimeMillis()
-)
-
-// --- ViewModel ---
 class ChatViewModel : ViewModel() {
-    private val _messages = mutableStateListOf<ChatMessage>()
-    val messages: List<ChatMessage> = _messages
 
-    fun sendMessage(text: String) {
-        if (text.isBlank()) return
-        _messages.add(ChatMessage(text, true))
-        getBotReply(text)
+    private val _messages = MutableStateFlow<List<Pair<String, Boolean>>>(emptyList())
+    val messages = _messages.asStateFlow()
+
+    private val api: OpenRouterApi
+
+    init {
+        val retrofit = Retrofit.Builder()
+            .baseUrl("https://openrouter.ai/api/") // Must end with /
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        api = retrofit.create(OpenRouterApi::class.java)
     }
 
-    private fun getBotReply(userMsg: String) {
-        val lowerMsg = userMsg.lowercase()
-        val reply = when {
-            listOf("apply", "how to apply").any { lowerMsg.contains(it) } ->
-                "You can apply for a loan from the Apply tab. Fill in your personal and income details."
+    fun sendMessage(message: String) {
+        _messages.value += (message to true)
 
-            listOf("status", "track", "application").any { lowerMsg.contains(it) } ->
-                "Check your loan application status under the Home tab."
+        viewModelScope.launch {
+            try {
+                val request = OpenRouterRequest(
+                    messages = listOf(
+                        Message(role = "user", content = message)
+                    )
+                )
 
-            listOf("documents", "required", "pan", "aadhar").any { lowerMsg.contains(it) } ->
-                "Documents usually required: PAN, Aadhaar, Income Proof, Bank Statement."
-
-            listOf("interest", "rate").any { lowerMsg.contains(it) } ->
-                "Interest rates vary between 8% to 14% based on your eligibility."
-
-            listOf("eligibility", "eligible").any { lowerMsg.contains(it) } ->
-                "Eligibility depends on your income, credit score, and employment type."
-
-            listOf("emi", "repayment").any { lowerMsg.contains(it) } ->
-                "EMIs start the month after loan disbursal. Use EMI calculator in app."
-
-            listOf("approve", "approved", "sanction").any { lowerMsg.contains(it) } ->
-                "Loan approval usually takes 1–2 working days after verification."
-
-            listOf("reject", "rejected", "decline").any { lowerMsg.contains(it) } ->
-                "Loan rejection could be due to incomplete info, low income, or low credit score."
-
-            listOf("delay", "late", "fine").any { lowerMsg.contains(it) } ->
-                "Late EMI payment can attract penalty charges. Please repay on time."
-
-            else ->
-                "Sorry, I didn’t get that. Ask me about loan apply, EMI, interest, or eligibility."
+                val response = api.getChatResponse(request)
+                val reply = response.choices.firstOrNull()?.message?.content ?: "No response"
+                _messages.value += (reply to false)
+            } catch (e: Exception) {
+                _messages.value += ("Error: ${e.message}" to false)
+            }
         }
-        _messages.add(ChatMessage(reply, false))
     }
 }

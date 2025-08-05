@@ -13,8 +13,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.NavController
+import com.example.kssloanapp.ChatScreen
 import com.example.kssloanapp.Models.NavItems
-import com.example.kssloanapp.Screens.ChatBot.ChatScreen
 import com.example.kssloanapp.Screens.Home.HomeScreen
 import com.example.kssloanapp.Screens.Loan.LoanFormListScreen
 import com.example.kssloanapp.Screens.Profile.ProfileScreen
@@ -88,11 +88,7 @@ fun BottomNav(navController: NavController) {
                     sheetState = sheetState,
                     windowInsets = WindowInsets(0) // removes extra padding
                 ) {
-                    ChatScreen(
-                        onBackClick = {
-                            showChatBot = false // dismiss chatbot on back
-                        }
-                    )
+                    ChatScreen()
                 }
             }
         }

@@ -10,8 +10,6 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-<<<<<<< HEAD
-=======
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
@@ -43,7 +41,6 @@ fun KSSLoanAppTheme(
         content = content
     )
 }
->>>>>>> shivtej
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
